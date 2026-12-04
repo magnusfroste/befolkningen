@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Befolkningen – var vi bor, pyramider och migration</title>
+  <meta name="description" content="Geografi för åk 7–9: var människor bor och varför, befolkningspyramider, den demografiska transitionen, urbanisering och migration med push- och pullfaktorer.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#1d5c63">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Befolkningen</h1>
+      <p class="lead">Åtta miljarder människor. Var bor de, varför blir de fler – och varför flyttar de?</p>
+      <div class="stations">
+        <button class="station" data-go="where" type="button"><span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#cfe3e0"/><path d="M8 22c5-6 9 2 13-3s7-6 11-1" stroke="#1d5c63" stroke-width="3" fill="none"/><circle cx="15" cy="14" r="3" fill="#d9682b"/><circle cx="26" cy="27" r="2" fill="#d9682b"/></svg></span><b>Var bor vi?</b><small>tätt eller glest – och varför</small><i id="star-where"></i></button>
+        <button class="station" data-go="pyr" type="button"><span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="6" y="29" width="28" height="5" rx="2" fill="#1d5c63"/><rect x="9" y="22" width="22" height="5" rx="2" fill="#1d5c63"/><rect x="13" y="15" width="14" height="5" rx="2" fill="#d9682b"/><rect x="16" y="8" width="8" height="5" rx="2" fill="#d9682b"/></svg></span><b>Pyramiden</b><small>bygg och läs befolkningspyramider</small><i id="star-pyr"></i></button>
+        <button class="station" data-go="trans" type="button"><span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M4 10h12c6 0 8 20 20 20" stroke="#d9682b" stroke-width="3" fill="none"/><path d="M4 12c6 0 6 18 14 18h18" stroke="#1d5c63" stroke-width="3" fill="none"/></svg></span><b>Transitionen</b><small>födda, döda och fem stadier</small><i id="star-trans"></i></button>
+        <button class="station" data-go="push" type="button"><span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 20h22" stroke="#1d5c63" stroke-width="3"/><path d="M22 12l9 8-9 8" stroke="#1d5c63" stroke-width="3" fill="none"/><circle cx="8" cy="20" r="4" fill="#d9682b"/><rect x="31" y="10" width="5" height="20" rx="2" fill="#1d5c63"/></svg></span><b>Push och pull</b><small>vad driver bort, vad lockar?</small><i id="star-push"></i></button>
+        <button class="station" data-go="chain" type="button"><span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="4" y="15" width="9" height="10" rx="3" fill="#1d5c63"/><rect x="16" y="15" width="9" height="10" rx="3" fill="#1d5c63"/><rect x="28" y="15" width="9" height="10" rx="3" fill="#d9682b"/></svg></span><b>Orsak och följd</b><small>urbanisering och migration i kedjor</small><i id="star-chain"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="ico" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="8" y="5" width="24" height="30" rx="4" fill="#cfe3e0"/><path d="M13 15l3 3 6-6M13 26h14" stroke="#1d5c63" stroke-width="3" fill="none"/></svg></span><b>Slutprovet</b><small>åtta blandade frågor</small><i id="star-quiz"></i></button>
+      </div>
+      <button class="ghost" data-go="info" type="button">För läraren: vad appen tränar</button>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten. Siffrorna är avrundade, och länderna i pyramiderna och transitionen är påhittade exempel.</p>
+    </section>
+
+    <!-- Station 1: where people live – drag a place to dense or sparse -->
+    <section class="screen" id="where" hidden>
+      <h2>Var bor vi? <span class="count" id="where-count"></span></h2>
+      <div class="play">
+        <p class="task">Dra platsen till rätt låda – eller tryck på lådan. Bor många eller få där?</p>
+        <div class="sortstage"><div class="dragcard" id="where-card" tabindex="-1"></div></div>
+        <div class="bins">
+          <button class="bin" id="where-b0" type="button" aria-label="Tätt befolkat: många bor här"><b>Tätt befolkat</b><small>många bor här</small></button>
+          <button class="bin" id="where-b1" type="button" aria-label="Glest befolkat: få bor här"><b>Glest befolkat</b><small>få bor här</small></button>
+        </div>
+        <p class="feedback" id="where-fb" aria-live="assertive"></p>
+        <button class="primary next" id="where-next" type="button" hidden>Nästa</button>
+      </div>
+      <div class="result" id="where-res"></div>
+    </section>
+
+    <!-- Station 2: population pyramids – build by dragging bars, read generated ones -->
+    <section class="screen" id="pyr" hidden>
+      <h2>Pyramiden <span class="count" id="pyr-count"></span></h2>
+      <div class="play">
+        <p class="task" id="pyr-task"></p>
+        <div class="pyramid" id="pyr-board"></div>
+        <p class="legend">Staplarna visar hur stor andel av befolkningen som finns i varje åldersgrupp.</p>
+        <div class="choices" id="pyr-choices"></div>
+        <button class="primary" id="pyr-check" type="button" hidden>Kolla min pyramid</button>
+        <p class="feedback" id="pyr-fb" aria-live="assertive"></p>
+        <button class="primary next" id="pyr-next" type="button" hidden>Nästa</button>
+      </div>
+      <div class="result" id="pyr-res"></div>
+    </section>
+
+    <!-- Station 3: the demographic transition – drag the marker to the right stage -->
+    <section class="screen" id="trans" hidden>
+      <h2>Transitionen <span class="count" id="trans-count"></span></h2>
+      <div class="play">
+        <p class="task" id="trans-task"></p>
+        <div class="chart" id="trans-chart"></div>
+        <p class="legend">Siffrorna under diagrammet är stadierna 1–5.</p>
+        <p class="readout" id="trans-read" aria-live="polite"></p>
+        <button class="primary" id="trans-check" type="button">Här ligger landet</button>
+        <p class="feedback" id="trans-fb" aria-live="assertive"></p>
+        <button class="primary next" id="trans-next" type="button" hidden>Nästa</button>
+      </div>
+      <div class="result" id="trans-res"></div>
+    </section>
+
+    <!-- Station 4: push and pull factors – drag to the right side -->
+    <section class="screen" id="push" hidden>
+      <h2>Push och pull <span class="count" id="push-count"></span></h2>
+      <div class="play">
+        <p class="task" id="push-task"></p>
+        <div class="sortstage"><div class="dragcard" id="push-card" tabindex="-1"></div></div>
+        <div class="bins">
+          <button class="bin" id="push-b0" type="button" aria-label="Push: driver bort från platsen man bor på"><b>Push ←</b><small>driver bort hemifrån</small></button>
+          <button class="bin" id="push-b1" type="button" aria-label="Pull: lockar till den nya platsen"><b>Pull →</b><small>lockar till nya platsen</small></button>
+        </div>
+        <p class="feedback" id="push-fb" aria-live="assertive"></p>
+        <button class="primary next" id="push-next" type="button" hidden>Nästa</button>
+      </div>
+      <div class="result" id="push-res"></div>
+    </section>
+
+    <!-- Station 5: cause and effect – build the chain step by step -->
+    <section class="screen" id="chain" hidden>
+      <h2>Orsak och följd <span class="count" id="chain-count"></span></h2>
+      <div class="play">
+        <p class="task">Bygg kedjan: tryck på stegen i den ordning de händer.</p>
+        <p class="topic" id="chain-topic"></p>
+        <ol class="slots" id="chain-slots"></ol>
+        <div class="steps" id="chain-steps"></div>
+        <p class="feedback" id="chain-fb" aria-live="assertive"></p>
+        <button class="primary next" id="chain-next" type="button" hidden>Nästa</button>
+      </div>
+      <div class="result" id="chain-res"></div>
+    </section>
+
+    <!-- The final quiz: one try per question, an explanation either way -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutprovet <span class="count" id="q-count"></span></h2>
+      <div class="play">
+        <p class="question" id="q-text"></p>
+        <div class="choices" id="q-choices"></div>
+        <p class="feedback" id="q-fb" aria-live="assertive"></p>
+        <button class="primary next" id="q-next" type="button" hidden>Nästa fråga</button>
+      </div>
+      <div class="result" id="quiz-res"></div>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <div class="card">
+        <h3>Vad appen tränar (Lgr22, geografi åk 7–9)</h3>
+        <ul>
+          <li><b>GE.7-9.1.4</b> – Orsaker till och konsekvenser av demografiska mönster och förändringar: befolkningsfördelning, befolkningsutveckling, migrationsmönster och urbanisering.</li>
+          <li><b>GE.7-9.2.3</b> – Samband mellan ekonomisk och social levnadsstandard och faktorer som demografi, jämställdhet, utbildning och naturresurser.</li>
+          <li><b>GE.7-9.3.2</b> – Beskrivningar och analyser av platser och regioner med hjälp av kartor, enkla former av GIS, fältstudier och andra geografiska källor, metoder, verktyg och begrepp.</li>
+        </ul>
+        <h3>Stationerna</h3>
+        <ul>
+          <li><b>Var bor vi?</b> Platser sorteras som täta eller glesa – klimat, vatten, terräng och jord förklarar.</li>
+          <li><b>Pyramiden</b> Eleven drar staplar till en växande, stabil eller krympande befolkning och läser av påhittade länders pyramider.</li>
+          <li><b>Transitionen</b> Eleven drar en markör i modellen och placerar länder efter födelsetal och dödstal.</li>
+          <li><b>Push och pull</b> Faktorer bakom migration sorteras.</li>
+          <li><b>Orsak och följd</b> Kedjor om urbanisering, migration och befolkningsförändring byggs i rätt ordning.</li>
+          <li><b>Slutprovet</b> Åtta blandade frågor med förklaring efter varje svar.</li>
+        </ul>
+        <h3>Så kan du använda den på en lektion</h3>
+        <ol>
+          <li>Starta med <b>Var bor vi?</b> i par (10 min) och låt paren formulera tre faktorer som styr var människor bor.</li>
+          <li>Gå igenom transitionen på tavlan och låt sedan eleverna köra <b>Pyramiden</b> och <b>Transitionen</b> själva.</li>
+          <li>Avsluta med <b>Push och pull</b>, <b>Orsak och följd</b> och <b>Slutprovet</b> som exit ticket – stjärnorna visar hur det gick.</li>
+        </ol>
+        <p class="fine">Alla siffror är avrundade. Länderna i pyramiderna och transitionen är påhittade och visar typiska mönster, inte riktiga länders statistik. Inga uppgifter om eleven sparas utanför enheten.</p>
+      </div>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
